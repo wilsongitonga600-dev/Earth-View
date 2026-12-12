@@ -151,3 +151,86 @@
 
 /* keep the status message above the sheet while it's open */
 body.sheet-open .status-bar { bottom: calc(42vh + 48px); }
+
+
+/* ---- Touch joystick: horizontal globe rotation ---- */
+.navigation-joystick {
+  position: absolute;
+  left: 16px;
+  bottom: 88px;
+  z-index: 12;
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  padding: 0;
+  border: 1px solid rgba(117, 190, 220, 0.34);
+  border-radius: 50%;
+  color: var(--ev-text);
+  background: radial-gradient(circle, rgba(19, 39, 55, 0.72), rgba(8, 15, 27, 0.78));
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 0 22px rgba(84, 174, 211, 0.08);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.navigation-joystick:active { cursor: grabbing; }
+.navigation-joystick:focus-visible {
+  outline: 2px solid #72c9e8;
+  outline-offset: 4px;
+}
+.joystick-track {
+  position: absolute;
+  width: 104px;
+  height: 104px;
+  border: 1px solid rgba(135, 197, 220, 0.22);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(106, 178, 205, 0.08) 0 38%, transparent 39%);
+  pointer-events: none;
+}
+.joystick-track::before,
+.joystick-track::after {
+  content: '';
+  position: absolute;
+  background: rgba(135, 197, 220, 0.18);
+}
+.joystick-track::before { left: 50%; top: 10px; bottom: 10px; width: 1px; }
+.joystick-track::after { top: 50%; left: 10px; right: 10px; height: 1px; }
+.joystick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(166, 225, 245, 0.78);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #9bdcf1, #397f9e 62%, #173c53);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.42), 0 0 18px rgba(92, 190, 225, 0.24);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.joystick-help {
+  position: absolute;
+  bottom: 8px;
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(213, 231, 240, 0.76);
+  pointer-events: none;
+}
+body.sheet-open .navigation-joystick { display: none; }
+
+@media (min-width: 700px) {
+  .navigation-joystick { display: none; }
+}
+@media (max-height: 520px) and (max-width: 699px) {
+  .navigation-joystick {
+    width: 108px;
+    height: 108px;
+    bottom: 62px;
+  }
+  .joystick-track { width: 84px; height: 84px; }
+  .joystick-knob { width: 42px; height: 42px; }
+}
