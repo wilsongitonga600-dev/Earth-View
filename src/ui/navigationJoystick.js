@@ -7,6 +7,20 @@ export function mountNavigationJoystick(viewer) {
   const base = document.createElement('button');
   base.type = 'button';
   base.className = 'navigation-joystick';
+  // Inline placement is intentional: keep the control above Cesium's canvas
+  // even if a mobile browser applies unexpected viewport or stacking rules.
+  base.style.cssText = [
+    'position:fixed',
+    'display:grid',
+    'visibility:visible',
+    'opacity:1',
+    'left:max(16px, env(safe-area-inset-left))',
+    'bottom:max(104px, calc(env(safe-area-inset-bottom) + 92px))',
+    'z-index:2147483000',
+    'width:132px',
+    'height:132px',
+    'pointer-events:auto'
+  ].join(';');
   base.setAttribute('aria-label', 'Globe rotation joystick. Drag left or right to rotate the Earth.');
   base.setAttribute('aria-describedby', 'joystick-help');
   base.innerHTML = `
