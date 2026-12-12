@@ -23,15 +23,14 @@ export function mountNavigationJoystick(viewer) {
   const maxRadiansPerSecond = 0.72;
   let pointerId = null;
   let axis = 0;
-  let keyboardAxis = 0;
   let frameId = 0;
   let previousTime = 0;
 
   function setAxis(value) {
-    axis = Math.max(-1, Math.min(1, value));
+    const normalized = Math.max(-1, Math.min(1, value));
+    axis = Math.abs(normalized) < deadZone ? 0 : normalized;
     const offset = axis * radius;
     knob.style.transform = `translate(calc(-50% + ${offset}px), -50%)`;
-    if (Math.abs(axis) < deadZone) axis = 0;
     if (axis && !frameId) {
       previousTime = 0;
       frameId = requestAnimationFrame(rotateFrame);
@@ -76,7 +75,6 @@ export function mountNavigationJoystick(viewer) {
   function releasePointer(event) {
     if (event && event.pointerId !== pointerId) return;
     pointerId = null;
-    keyboardAxis = 0;
     setAxis(0);
     if (frameId) cancelAnimationFrame(frameId);
     frameId = 0;
@@ -90,19 +88,16 @@ export function mountNavigationJoystick(viewer) {
   base.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
-    keyboardAxis = event.key === 'ArrowLeft' ? -1 : 1;
-    setAxis(keyboardAxis);
+    setAxis(event.key === 'ArrowLeft' ? -1 : 1);
   });
 
   base.addEventListener('keyup', (event) => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      keyboardAxis = 0;
       setAxis(0);
     }
   });
 
   base.addEventListener('blur', () => {
-    keyboardAxis = 0;
     releasePointer();
   });
 
