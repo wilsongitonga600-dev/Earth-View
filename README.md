@@ -1,21 +1,15 @@
 # Earth View
 
-An original interactive 3D Earth visualization app — part of the
-**Nook** collection of experimental interfaces. Technically inspired by
-the open-source [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view)
-project (and its keyless-first [Ghost Edition](https://github.com/Gh0st-mods/Gods-Eye-Ghost-Edition)
-rebuild), but built independently with its own architecture and identity.
+Earth View is my little experiment in exploring the planet from one place. It puts a 3D globe, satellite imagery and radio stations from around the world together in one interactive experience.
 
-**Status: Phase 3 — Radio.** A Radio Garden-style experience: green dots
-on the globe are places with live radio stations. Tap a dot to see its
-stations, tap a station to listen. Stations come from the free, keyless
-[Radio Browser](https://api.radio-browser.info/) directory.
+You can spin the globe, explore different parts of Earth and listen to stations from the places they broadcast. I'm building it with a modular structure so I can keep adding more ways to explore the planet over time.
 
-Features: tap-to-listen, now-playing bar (play/pause/stop), random
-station 🎲, favourites ★ (saved on the device), search 🔍 by name,
-country or genre, lock-screen controls via the Media Session API.
+Part of the **Nook** collection.
+
+**Current focus:** the globe experience and geographically mapped internet radio.
 
 ---
+
 
 ## Tech stack
 
