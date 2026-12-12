@@ -156,10 +156,13 @@ body.sheet-open .status-bar { bottom: calc(42vh + 48px); }
 
 /* ---- Touch joystick: horizontal globe rotation ---- */
 .navigation-joystick {
-  position: absolute;
-  left: 16px;
-  bottom: 88px;
-  z-index: 12;
+  position: fixed !important;
+  left: max(16px, env(safe-area-inset-left)) !important;
+  bottom: max(104px, calc(env(safe-area-inset-bottom) + 92px)) !important;
+  z-index: 2147483000 !important;
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
   display: grid;
   place-items: center;
   width: 132px;
@@ -221,21 +224,14 @@ body.sheet-open .status-bar { bottom: calc(42vh + 48px); }
   color: rgba(213, 231, 240, 0.76);
   pointer-events: none;
 }
-body.sheet-open .navigation-joystick { display: none; }
+body.sheet-open .navigation-joystick { display: grid !important; opacity: 1 !important; }
 
-@media (min-width: 901px) {
-  .navigation-joystick { display: none; }
-}
+/* The joystick remains available on desktop too; pointer and keyboard input
+   are supported, so no viewport breakpoint should hide the control. */
 
 /* Keep the touch control available on common Android phone and tablet
    CSS viewport widths, including landscape and high-density displays. */
-@media (max-width: 900px) {
-  .navigation-joystick {
-    display: grid;
-    left: max(16px, env(safe-area-inset-left));
-    bottom: max(88px, calc(env(safe-area-inset-bottom) + 76px));
-  }
-}
+
 @media (max-height: 520px) and (max-width: 699px) {
   .navigation-joystick {
     width: 108px;
