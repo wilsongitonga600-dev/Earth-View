@@ -1,0 +1,35 @@
+.hud-title {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 10;
+  pointer-events: none; /* never blocks globe interaction underneath */
+  background: rgba(11, 14, 26, 0.55);
+  backdrop-filter: blur(6px);
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  max-width: 70vw;
+}
+
+.hud-title h1 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.hud-title p {
+  margin: 2px 0 0;
+  font-size: 0.72rem;
+  color: var(--ev-text-dim);
+}
+
+@media (max-width: 480px) {
+  .hud-title {
+    max-width: 85vw;
+  }
+  .hud-title p {
+    display: none; /* keep the mobile HUD to one line */
+  }
+}

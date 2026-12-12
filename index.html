@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Earth View</title>
+
+  <!-- Cesium, loaded from CDN — no npm install, no node_modules.
+       CESIUM_BASE_URL must be set BEFORE Cesium.js loads. -->
+  <script>
+    window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/Cesium.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/Widgets/widgets.css" />
+
+  <!-- On-device debug console (Eruda). Only loads when the URL has
+       ?debug, e.g. http://localhost:8080/?debug -->
+  <script>
+    if (location.search.includes('debug')) {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/eruda@3';
+      s.onload = () => window.eruda && window.eruda.init();
+      document.head.appendChild(s);
+    }
+  </script>
+
+  <link rel="stylesheet" href="styles/base.css" />
+  <link rel="stylesheet" href="styles/globe.css" />
+  <link rel="stylesheet" href="styles/hud.css" />
+  <link rel="stylesheet" href="styles/ui.css" />
+</head>
+<body>
+  <div id="cesiumContainer"></div>
+
+  <header class="hud-title">
+    <h1>EARTH VIEW</h1>
+    <p>An original 3D Earth exploration interface — part of the Nook collection</p>
+  </header>
+
+  <nav id="layerPanel" class="layer-panel" aria-label="Data layers"></nav>
+  <div id="toolbar" class="toolbar"></div>
+  <div id="nowPlaying" class="now-playing" hidden></div>
+  <section id="sheet" class="sheet" hidden aria-label="Radio stations"></section>
+  <div id="statusBar" class="status-bar" role="status" aria-live="polite"></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
