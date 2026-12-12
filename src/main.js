@@ -15,6 +15,7 @@ import { mountLayerPanel } from './ui/layerPanel.js';
 import { mountToolbar } from './ui/toolbar.js';
 import { mountNowPlaying } from './ui/nowPlaying.js';
 import { mountStationSheet } from './ui/stationSheet.js';
+import { mountNavigationJoystick } from './ui/navigationJoystick.js';
 
 async function bootstrap() {
   mountStatusBar();
@@ -32,6 +33,7 @@ async function bootstrap() {
   const viewer = createViewer('cesiumContainer', imageryProvider);
   configureScene(viewer);
   setupCamera(viewer);
+  mountNavigationJoystick(viewer);
 
   registerLayer(createRadioLayer());
   enableLayer('radio'); // on by default; the layer panel can switch it off
