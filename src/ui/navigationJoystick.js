@@ -60,14 +60,17 @@ export function mountNavigationJoystick(viewer) {
     const speed = Math.max(MIN_SPEED, Math.min(MAX_SPEED, (height / EARTH_RADIUS) * 0.6));
     const step = speed * delta;
 
-    if (x) camera.rotate(Cesium.Cartesian3.UNIT_Z, -x * step);
+    // Camera orbit directions are opposite to the globe's visible movement.
+    // Left should move the Earth left; right should move it right.
+    if (x < 0) camera.rotateRight(-x * step);
+    else if (x > 0) camera.rotateLeft(x * step);
 
-    // Screen y grows downwards: pushing up moves north.
-    const north = -y * step;
-    if (north > 0 && latitude < MAX_LATITUDE) {
-      camera.rotateUp(Math.min(north, MAX_LATITUDE - latitude));
-    } else if (north < 0 && latitude > -MAX_LATITUDE) {
-      camera.rotateDown(Math.min(-north, latitude + MAX_LATITUDE));
+    // Screen y grows downwards. Invert camera rotation so the Earth follows
+    // the joystick: up moves the Earth up, down moves it down.
+    if (y < 0 && latitude < MAX_LATITUDE) {
+      camera.rotateDown(Math.min(-y * step, MAX_LATITUDE - latitude));
+    } else if (y > 0 && latitude > -MAX_LATITUDE) {
+      camera.rotateUp(Math.min(y * step, latitude + MAX_LATITUDE));
     }
 
     scene.requestRender();
