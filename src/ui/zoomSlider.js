@@ -6,8 +6,8 @@
 import { MIN_HEIGHT, MAX_HEIGHT } from '../core/camera.js';
 import { ICONS } from './icons.js';
 
-const STEPS = 1000;
-const BUTTON_STEP = 60;
+const STEPS = 500;
+const BUTTON_STEP = 30;
 const RANGE = Math.log(MAX_HEIGHT / MIN_HEIGHT);
 
 // Top of the slider (STEPS) is closest to the ground.
@@ -22,6 +22,11 @@ export function mountZoomSlider(viewer) {
 
   const root = document.createElement('div');
   root.className = 'zoom-control';
+
+  const percent = document.createElement('div');
+  percent.className = 'zoom-percent';
+  percent.textContent = '0%';
+  percent.setAttribute('aria-live', 'polite');
 
   const button = (label, icon, direction) => {
     const b = document.createElement('button');
@@ -71,8 +76,13 @@ export function mountZoomSlider(viewer) {
     if (dragging) return;
     const next = String(valueFor(camera.positionCartographic.height));
     if (input.value !== next) input.value = next;
+    percent.textContent = `${Math.round((Number(input.value) / STEPS) * 100)}%`;
   });
 
-  root.append(button('Zoom in', ICONS.plus, 1), input, button('Zoom out', ICONS.minus, -1));
+  input.addEventListener('input', () => {
+    percent.textContent = `${Math.round((Number(input.value) / STEPS) * 100)}%`;
+  });
+
+  root.append(percent, button('Zoom in', ICONS.plus, 1), input, button('Zoom out', ICONS.minus, -1));
   document.body.appendChild(root);
 }
