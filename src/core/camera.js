@@ -7,6 +7,10 @@
 
 import { getViewer } from './viewer.js';
 
+// Zoom limits in metres, shared with the zoom slider.
+export const MIN_HEIGHT = 1000;
+export const MAX_HEIGHT = 40000000;
+
 export function setupCamera(viewer) {
   viewer.camera.flyTo({
     destination: Cesium.Cartesian3.fromDegrees(0, 20, 20000000),
@@ -16,8 +20,8 @@ export function setupCamera(viewer) {
   // Keep the camera from clipping through the globe or flying off into
   // space on an aggressive scroll/pinch — a real risk on touch devices
   // where gestures are less precise than a mouse.
-  viewer.scene.screenSpaceCameraController.minimumZoomDistance = 1000;
-  viewer.scene.screenSpaceCameraController.maximumZoomDistance = 40000000;
+  viewer.scene.screenSpaceCameraController.minimumZoomDistance = MIN_HEIGHT;
+  viewer.scene.screenSpaceCameraController.maximumZoomDistance = MAX_HEIGHT;
 }
 
 // Fly to a spot, leaving it in the upper part of the screen so a bottom

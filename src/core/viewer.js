@@ -39,6 +39,10 @@ export function createViewer(containerId, imageryProvider) {
     fullscreenButton: false,
     infoBox: false,
     selectionIndicator: false,
+    // Draw a new frame only when something changes, instead of 60 times a
+    // second while the globe sits still. Saves GPU, battery and heat.
+    requestRenderMode: true,
+    maximumRenderTimeChange: Infinity,
     // Note: the credit/attribution display at the bottom-left is left
     // at its default and must stay visible — it satisfies Esri's
     // imagery attribution requirement. See DATA_SOURCES.md.
