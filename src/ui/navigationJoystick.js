@@ -1,14 +1,12 @@
 // ui/navigationJoystick.js
 //
-// A compact touch joystick for horizontal globe rotation.
+// A compact touch joystick for globe rotation.
 // It drives Cesium's existing camera API and leaves native drag/pinch controls intact.
 
 export function mountNavigationJoystick(viewer) {
   const base = document.createElement('button');
   base.type = 'button';
   base.className = 'navigation-joystick';
-  // Inline placement is intentional: keep the control above Cesium's canvas
-  // even if a mobile browser applies unexpected viewport or stacking rules.
   base.style.cssText = [
     'position:fixed',
     'display:grid',
@@ -21,7 +19,10 @@ export function mountNavigationJoystick(viewer) {
     'height:132px',
     'pointer-events:auto'
   ].join(';');
-  base.setAttribute('aria-label', 'Globe rotation joystick. Drag left or right to rotate the Earth.');
+  base.setAttribute(
+    'aria-label',
+    'Globe rotation joystick. Drag in any direction to rotate the Earth.'
+  );
   base.setAttribute('aria-describedby', 'joystick-help');
   base.innerHTML = `
     <span class="joystick-track" aria-hidden="true"></span>
@@ -36,16 +37,27 @@ export function mountNavigationJoystick(viewer) {
   const deadZone = 0.12;
   const maxRadiansPerSecond = 0.72;
   let pointerId = null;
-  let axis = 0;
+  let axisX = 0;
+  let axisY = 0;
   let frameId = 0;
   let previousTime = 0;
+  const pressedKeys = new Set();
 
-  function setAxis(value) {
-    const normalized = Math.max(-1, Math.min(1, value));
-    axis = Math.abs(normalized) < deadZone ? 0 : normalized;
-    const offset = axis * radius;
-    knob.style.transform = `translate(calc(-50% + ${offset}px), -50%)`;
-    if (axis && !frameId) {
+  function setAxes(x, y) {
+    // Clamp diagonals to a unit circle so diagonal movement is not faster.
+    const magnitude = Math.hypot(x, y);
+    if (magnitude > 1) {
+      x /= magnitude;
+      y /= magnitude;
+    }
+
+    axisX = Math.abs(x) < deadZone ? 0 : x;
+    axisY = Math.abs(y) < deadZone ? 0 : y;
+
+    knob.style.transform =
+      `translate(calc(-50% + ${axisX * radius}px), calc(-50% + ${axisY * radius}px))`;
+
+    if ((axisX || axisY) && !frameId) {
       previousTime = 0;
       frameId = requestAnimationFrame(rotateFrame);
     }
@@ -53,14 +65,22 @@ export function mountNavigationJoystick(viewer) {
 
   function rotateFrame(time) {
     frameId = 0;
-    if (!axis) return;
+    if (!axisX && !axisY) return;
 
-    const delta = previousTime ? Math.min((time - previousTime) / 1000, 0.05) : 0;
+    const delta = previousTime
+      ? Math.min((time - previousTime) / 1000, 0.05)
+      : 0;
     previousTime = time;
-    const amount = axis * maxRadiansPerSecond * delta;
+    const amount = maxRadiansPerSecond * delta;
 
-    if (amount > 0) viewer.camera.rotateRight(amount);
-    else if (amount < 0) viewer.camera.rotateLeft(-amount);
+    // Cesium rotates the camera around the globe, so its camera directions
+    // are opposite to the direction the globe appears to move on screen.
+    // Invert both axes to make joystick direction match globe movement.
+    if (axisX < 0) viewer.camera.rotateRight(-axisX * amount);
+    else if (axisX > 0) viewer.camera.rotateLeft(axisX * amount);
+
+    if (axisY < 0) viewer.camera.rotateDown(-axisY * amount);
+    else if (axisY > 0) viewer.camera.rotateUp(axisY * amount);
 
     frameId = requestAnimationFrame(rotateFrame);
   }
@@ -68,7 +88,11 @@ export function mountNavigationJoystick(viewer) {
   function updateFromPointer(event) {
     const rect = base.getBoundingClientRect();
     const dx = event.clientX - (rect.left + rect.width / 2);
-    setAxis(Math.max(-1, Math.min(1, dx / radius)));
+    const dy = event.clientY - (rect.top + rect.height / 2);
+    setAxes(
+      Math.max(-1, Math.min(1, dx / radius)),
+      Math.max(-1, Math.min(1, dy / radius))
+    );
   }
 
   base.addEventListener('pointerdown', (event) => {
@@ -89,7 +113,8 @@ export function mountNavigationJoystick(viewer) {
   function releasePointer(event) {
     if (event && event.pointerId !== pointerId) return;
     pointerId = null;
-    setAxis(0);
+    pressedKeys.clear();
+    setAxes(0, 0);
     if (frameId) cancelAnimationFrame(frameId);
     frameId = 0;
     previousTime = 0;
@@ -99,19 +124,32 @@ export function mountNavigationJoystick(viewer) {
   base.addEventListener('pointercancel', releasePointer);
   base.addEventListener('lostpointercapture', releasePointer);
 
+  function updateFromKeys() {
+    const x =
+      (pressedKeys.has('ArrowRight') ? 1 : 0) -
+      (pressedKeys.has('ArrowLeft') ? 1 : 0);
+    const y =
+      (pressedKeys.has('ArrowDown') ? 1 : 0) -
+      (pressedKeys.has('ArrowUp') ? 1 : 0);
+    setAxes(x, y);
+  }
+
   base.addEventListener('keydown', (event) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
     event.preventDefault();
-    setAxis(event.key === 'ArrowLeft' ? -1 : 1);
+    pressedKeys.add(event.key);
+    updateFromKeys();
   });
 
   base.addEventListener('keyup', (event) => {
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      setAxis(0);
-    }
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    event.preventDefault();
+    pressedKeys.delete(event.key);
+    updateFromKeys();
   });
 
   base.addEventListener('blur', () => {
+    pressedKeys.clear();
     releasePointer();
   });
 
