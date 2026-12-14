@@ -54,11 +54,12 @@ export function createRadioLayer() {
         if (Cesium.defined(picked) && typeof picked.id === 'string') selectPlace(picked.id);
       }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
 
+      viewer.scene.requestRender();
       setStatus('ok', `${stations} stations in ${places} places — tap a dot`);
     },
 
-    show() { points.show = true; },
-    hide() { points.show = false; },
+    show() { points.show = true; viewer.scene.requestRender(); },
+    hide() { points.show = false; viewer.scene.requestRender(); },
 
     destroy() {
       handler?.destroy();

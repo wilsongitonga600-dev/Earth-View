@@ -9,6 +9,7 @@
 import { store } from '../core/state.js';
 import { getPlace, searchStations } from '../data/radioData.js';
 import { el } from './dom.js';
+import { ICONS } from './icons.js';
 import {
   tapStation, toggleFavorite, isFavorite, closeSheet, playAndReveal,
 } from '../services/radioController.js';
@@ -20,7 +21,8 @@ export function mountStationSheet() {
 
   const title = el('div', 'sheet-title');
   const sub = el('div', 'sheet-sub');
-  const close = el('button', 'sheet-close', '✕');
+  const close = el('button', 'sheet-close');
+  close.innerHTML = ICONS.close;
   close.type = 'button';
   close.setAttribute('aria-label', 'Close');
   close.addEventListener('click', closeSheet);
@@ -39,10 +41,10 @@ export function mountStationSheet() {
 
   function stationRow(station, player, searchMode) {
     const current = player.station && player.station.id === station.id;
-    const icon = !current ? '▶'
-      : player.state === 'playing' ? '❚❚'
-      : player.state === 'loading' ? '…'
-      : player.state === 'error' ? '!' : '▶';
+    const icon = !current ? ICONS.play
+      : player.state === 'playing' ? ICONS.pause
+      : player.state === 'loading' ? ICONS.loading
+      : player.state === 'error' ? ICONS.alert : ICONS.play;
 
     const li = el('li', 'station');
     if (current) li.dataset.state = player.state;
@@ -54,9 +56,12 @@ export function mountStationSheet() {
     const meta = [station.country, station.tags.join(', '), station.codec && `${station.codec} ${station.bitrate || ''}`.trim()]
       .filter(Boolean).join(' · ');
     text.append(el('span', 'station-name', station.name), el('span', 'station-meta', meta));
-    main.append(el('span', 'station-icon', icon), text);
+    const iconBox = el('span', 'station-icon');
+    iconBox.innerHTML = icon;
+    main.append(iconBox, text);
 
-    const star = el('button', 'station-star', isFavorite(station.id) ? '★' : '☆');
+    const star = el('button', 'station-star');
+    star.innerHTML = isFavorite(station.id) ? ICONS.starFilled : ICONS.star;
     star.type = 'button';
     star.setAttribute('aria-label', 'Toggle favorite');
     star.addEventListener('click', () => toggleFavorite(station));
@@ -85,7 +90,7 @@ export function mountStationSheet() {
       rows = favorites;
       title.textContent = 'Favorites';
       sub.textContent = `${rows.length} saved`;
-      emptyText = 'Tap ☆ on any station to save it here.';
+      emptyText = 'Tap the star on any station to save it here.';
     } else {
       rows = searchStations(input.value);
       title.textContent = 'Search';

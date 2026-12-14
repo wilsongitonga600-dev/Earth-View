@@ -16,6 +16,7 @@ import { mountToolbar } from './ui/toolbar.js';
 import { mountNowPlaying } from './ui/nowPlaying.js';
 import { mountStationSheet } from './ui/stationSheet.js';
 import { mountNavigationJoystick } from './ui/navigationJoystick.js';
+import { mountZoomSlider } from './ui/zoomSlider.js';
 
 async function bootstrap() {
   mountStatusBar();
@@ -34,6 +35,7 @@ async function bootstrap() {
   configureScene(viewer);
   setupCamera(viewer);
   mountNavigationJoystick(viewer);
+  mountZoomSlider(viewer);
 
   registerLayer(createRadioLayer());
   enableLayer('radio'); // on by default; the layer panel can switch it off
